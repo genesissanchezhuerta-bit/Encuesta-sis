@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Cuánto conoces a Sis?</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Arial,sans-serif; min-height:100vh;
+  background:linear-gradient(135deg,#16002b,#3b0a5e,#090019);
+  color:#fff; display:flex; justify-content:center; align-items:center; padding:20px;
+}
+.card{
+  width:min(680px,100%); background:rgba(20,10,35,.92);
+  border:1px solid rgba(255,255,255,.15); border-radius:24px;
+  padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+h1{text-align:center;margin:0 0 8px;font-size:30px}
+.subtitle{text-align:center;color:#d9c8e8;margin-bottom:25px}
+.question{display:none}.question.active{display:block}
+.qnum{color:#d49cff;font-weight:bold}
+h2{font-size:21px;line-height:1.35}
+.option{
+  display:block;width:100%;margin:10px 0;padding:14px 16px;
+  border-radius:14px;border:1px solid #604077;background:#271438;
+  color:white;text-align:left;font-size:16px;cursor:pointer;
+}
+.option:hover{background:#3b2053}
+.option.selected{outline:2px solid #d49cff;background:#492364}
+.nav{display:flex;gap:10px;margin-top:22px}
+button.navbtn,.restart{
+  flex:1;padding:13px;border:0;border-radius:14px;font-weight:bold;
+  cursor:pointer;background:#d49cff;color:#180024;font-size:15px;
+}
+button.navbtn:disabled{opacity:.35;cursor:not-allowed}
+.progress{height:8px;background:#2a1937;border-radius:10px;overflow:hidden;margin:20px 0}
+.bar{height:100%;width:12.5%;background:#d49cff;transition:.3s}
+.rank{text-align:center;font-size:22px;margin:20px 0}
+.score{text-align:center;font-size:38px;font-weight:bold;color:#d49cff}
+.small{color:#cdbbd8;text-align:center}
+.order-list{display:flex;flex-direction:column;gap:10px}
+.order-row{display:flex;align-items:center;gap:10px;background:#271438;padding:10px;border-radius:14px}
+.order-row select{background:#160d20;color:white;border:1px solid #604077;border-radius:9px;padding:8px}
+.order-row span{flex:1}
+.error{color:#ffb3c7;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="start">
+    <h1>🍥 ¿Cuánto conoces a Sis?</h1>
+    <div class="subtitle">Antes de empezar, escribe tu nombre 👀</div>
+    <input id="playerName" type="text" maxlength="30" placeholder="Tu nombre..." style="width:100%;padding:14px 16px;border-radius:14px;border:1px solid #604077;background:#271438;color:white;font-size:16px;outline:none;">
+    <button class="restart" id="startBtn" style="width:100%;margin-top:12px;">Empezar encuesta ✨</button>
+    <div style="margin-top:25px">
+      <h2 style="font-size:18px">👥 Ya participaron</h2>
+      <div id="participants" class="small">Todavía nadie ha participado.</div>
+    </div>
+  </div>
+
+  <div id="quiz" style="display:none">
+    <h1>🍥 ¿Cuánto conoces a Sis?</h1>
+    <div class="subtitle">A ver si de verdad conoces sus gustos de anime 👀</div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+
+    <div class="question active" data-q="1">
+      <div class="qnum">Pregunta 1 de 8</div>
+      <h2>¿Cuál es el anime favorito de Sis?</h2>
+      <button class="option" data-correct="false">Naruto</button>
+      <button class="option" data-correct="true">One Piece</button>
+      <button class="option" data-correct="false">Death Note</button>
+      <button class="option" data-correct="false">Dandadan</button>
+    </div>
+
+    <div class="question" data-q="2">
+      <div class="qnum">Pregunta 2 de 8</div>
+      <h2>¿Cuál es el personaje favorito de Sis?</h2>
+      <button class="option" data-correct="false">Sasuke</button>
+      <button class="option" data-correct="false">Gaara</button>
+      <button class="option" data-correct="true">Sanji</button>
+      <button class="option" data-correct="false">Luffy</button>
+    </div>
+
+    <div class="question" data-q="3">
+      <div class="qnum">Pregunta 3 de 8</div>
+      <h2>¿Qué anime empezó Sis pero todavía no termina?</h2>
+      <button class="option" data-correct="false">Naruto</button>
+      <button class="option" data-correct="true">One Piece</button>
+      <button class="option" data-correct="false">Jujutsu Kaisen</button>
+      <button class="option" data-correct="false">Attack on Titan</button>
+    </div>
+
+    <div class="question" data-q="4">
+      <div class="qnum">Pregunta 4 de 8</div>
+      <h2>¿Cuál fue el primer anime de Sis?</h2>
+      <button class="option" data-correct="false">Naruto</button>
+      <button class="option" data-correct="true">Avatar</button>
+      <button class="option" data-correct="false">One Piece</button>
+      <button class="option" data-correct="false">Dragon Ball</button>
+    </div>
+
+    <div class="question" data-q="5">
+      <div class="qnum">Pregunta 5 de 8</div>
+      <h2>🏆 Ordena los mejores animes para Sis del 1 al 5</h2>
+      <div class="order-list" id="orderList"></div>
+      <div class="error" id="orderError"></div>
+    </div>
+
+    <div class="question" data-q="6">
+      <div class="qnum">Pregunta 6 de 8</div>
+      <h2>¿Qué anime podría ver Sis una y otra vez?</h2>
+      <button class="option" data-correct="true">Naruto</button>
+      <button class="option" data-correct="false">One Piece</button>
+      <button class="option" data-correct="false">Death Note</button>
+      <button class="option" data-correct="false">Dragon Ball</button>
+    </div>
+
+    <div class="question" data-q="7">
+      <div class="qnum">Pregunta 7 de 8</div>
+      <h2>¿Qué personaje de anime sería más probable que Sis tuviera de crush? 👀</h2>
+      <button class="option" data-correct="false">Sanji</button>
+      <button class="option" data-correct="false">Gaara</button>
+      <button class="option" data-correct="false">Sasuke</button>
+      <button class="option" data-correct="true">Tokito</button>
+    </div>
+
+    <div class="question" data-q="8">
+      <div class="qnum">Pregunta 8 de 8</div>
+      <h2>Si Sis pudiera entrar a un anime, ¿cuál elegiría?</h2>
+      <button class="option" data-correct="false">Naruto</button>
+      <button class="option" data-correct="false">One Piece</button>
+      <button class="option" data-correct="true">Demon Slayer</button>
+      <button class="option" data-correct="false">Jujutsu Kaisen</button>
+    </div>
+
+    <div class="nav">
+      <button class="navbtn" id="prev">← Atrás</button>
+      <button class="navbtn" id="next">Siguiente →</button>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <h1>🎉 Resultado</h1>
+    <div class="small" id="playerResult"></div>
+    <div class="score" id="score"></div>
+    <div class="rank" id="rank"></div>
+    <p class="small" id="message"></p>
+    <button class="restart" onclick="location.reload()">Volver a intentarlo</button>
+  </div>
+</div>
+
+<script>
+const questions=[...document.querySelectorAll('.question')];
+let current=0, answers={}, playerName="";
+const participantKey="sisAnimeParticipants";
+
+function loadParticipants(){
+  const names=JSON.parse(localStorage.getItem(participantKey)||"[]");
+  const box=document.getElementById("participants");
+  if(!names.length){box.textContent="Todavía nadie ha participado.";return;}
+  box.innerHTML=names.map((n,i)=>`<div style="padding:6px 0">✨ ${i+1}. ${escapeHtml(n)}</div>`).join("");
+}
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+loadParticipants();
+
+document.getElementById("startBtn").onclick=()=>{
+  const input=document.getElementById("playerName");
+  playerName=input.value.trim();
+  if(!playerName){input.style.outline="2px solid #ff8fab"; return;}
+  const names=JSON.parse(localStorage.getItem(participantKey)||"[]");
+  if(!names.includes(playerName)) names.push(playerName);
+  localStorage.setItem(participantKey,JSON.stringify(names));
+  document.getElementById("start").style.display="none";
+  document.getElementById("quiz").style.display="block";
+};
+
+const orderCorrect=["Demon Slayer","One Piece","Naruto","Death Note","Jujutsu Kaisen"];
+const orderItems=["Jujutsu Kaisen","Death Note","Naruto","One Piece","Demon Slayer"];
+
+const orderList=document.getElementById("orderList");
+orderItems.forEach((name,i)=>{
+  const row=document.createElement("div"); row.className="order-row";
+  const select=document.createElement("select");
+  select.dataset.name=name;
+  select.innerHTML='<option value="">—</option>'+[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("");
+  const span=document.createElement("span"); span.textContent=name;
+  row.appendChild(select); row.appendChild(span); orderList.appendChild(row);
+});
+
+document.querySelectorAll('.option').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const q=btn.closest('.question').dataset.q;
+    btn.closest('.question').querySelectorAll('.option').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    answers[q]=btn.dataset.correct==="true";
+  });
+});
+
+function update(){
+  questions.forEach((q,i)=>q.classList.toggle('active',i===current));
+  document.getElementById('prev').disabled=current===0;
+  document.getElementById('next').textContent=current===questions.length-1?"Ver resultado 🎉":"Siguiente →";
+  document.getElementById('bar').style.width=((current+1)/questions.length*100)+"%";
+}
+document.getElementById('prev').onclick=()=>{if(current>0){current--;update();}};
+document.getElementById('next').onclick=()=>{
+  if(current===4){
+    const selects=[...document.querySelectorAll('#orderList select')];
+    const vals=selects.map(s=>s.value);
+    const err=document.getElementById('orderError');
+    if(vals.some(v=>!v)||new Set(vals).size!==5){err.textContent="Ordena los 5 animes usando los números 1, 2, 3, 4 y 5, sin repetir.";return;}
+    err.textContent="";
+    answers["5"]=selects.every(s=>Number(s.value)===(orderCorrect.indexOf(s.dataset.name)+1));
+  }
+  if(current<questions.length-1){current++;update();}else finish();
+};
+
+function finish(){
+  let score=Object.values(answers).filter(Boolean).length;
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('result').style.display='block';
+  document.getElementById('playerResult').textContent="Resultado de "+playerName;
+  document.getElementById('score').textContent=score+"/8";
+  let rank,msg;
+  if(score===8){rank="🔥 NIVEL: MEJOR AMIGO/A DE SIS";msg="No manches, te sabes todo. Sis debería preocuparse porque la conoces demasiado. 💀";}
+  else if(score>=6){rank="✨ NIVEL: FAN DE SIS";msg="Bastante bien. Sí conoces a Sis, nomás se te fueron unas cuantas.";}
+  else if(score>=4){rank="👀 NIVEL: CONOCIDO/A";msg="Mmm… conoces a Sis, pero todavía te falta estudiar el lore. 😭";}
+  else {rank="💀 NIVEL: ¿Y TÚ QUIÉN ERES?";msg="Sis necesita presentarse otra vez contigo JAJAJA.";}
+  document.getElementById('rank').textContent=rank;
+  document.getElementById('message').textContent=msg;
+}
+update();
+</script>
+</body>
+</html>
